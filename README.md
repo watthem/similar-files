@@ -72,6 +72,28 @@ similar-find --top 5 --threshold 0.2 docs/architecture.md
 similar-find -i ~/.my-indexes/proj src/main.ts
 ```
 
+## `similar-audit`: check before you write, audit what exists
+
+Read-only, no index step, zero extra dependencies. Vectors come from `@watthem/quarrel`.
+
+```bash
+similar-audit --query "append a row to the dispatch queue" --code   # closest existing scripts
+similar-audit --audit [--json]                                      # findings, warn-only (exit 0)
+similar-audit --pairs 30                                            # top code pairs, for calibrating --sim
+```
+
+Findings:
+
+| Type | Meaning |
+|---|---|
+| `EXACT_COPY` | byte-identical code files, one finding per group |
+| `SIMILAR_CODE` | code files whose names, comments, exports and flags match (`--sim`, default 0.75) |
+| `STEM_COLLISION` | same name, same folder, different language (`export.sh` and `export.ts`); `index`, `main`, `lib` and similar convention names are exempt |
+| `BASH_LONG` | shell scripts over 25 code lines (blank and comment lines not counted) |
+| `DOC_PARROTS_CODE` | a doc beside code of the same name whose prose is mostly the code's own wording (`--doc`, default 0.35) |
+
+Notes: dot-folders are scanned (skip list in `audit-lib.mjs`), `archives/` folders are skipped unless `--include-archives`, wikilinks are stripped before vectors are built, `*.config.*` files and minified bundles are ignored. `--semantic` uses `@huggingface/transformers` or `@xenova/transformers` if installed (it downloads a model on first use) and caches embeddings by content hash. Scores measure shared vocabulary and purpose, not copied lines: treat `SIMILAR_CODE` as "look at these two", not "delete one".
+
 ## File Types Indexed
 
 - `.md` - Markdown documentation
