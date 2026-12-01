@@ -29,6 +29,7 @@
   },
   "bin": {
     "similar-index": "./scripts/index-workspace.mjs",
-    "similar-find": "./scripts/find-similar.mjs"
+    "similar-find": "./scripts/find-similar.mjs",
+    "similar-audit": "./scripts/repo-audit.mjs"
   }
 }
